@@ -14,6 +14,7 @@ const messages: OpenAI.ChatCompletionMessageParam[] = [{ role: "system", content
 console.log(`You are talking to ${config.name} on ${MODEL}. Rename it in agent.config.json.`);
 console.log(`Every turn is saved to ${LOG_PATH}. Type /exit to stop.\n`);
 
+
 const rl = createInterface({ input: stdin, output: stdout });
 rl.on("SIGINT", () => {
   rl.close();
@@ -29,6 +30,27 @@ while (true) {
   }
   if (!text) continue;
   if (text === "/exit" || text === "/quit") break;
+
+  // Custom commands: help, time, and reset
+  if (text === "/help") {
+    console.log("\nAvailable commands:");
+    console.log("  /help       Show available commands");
+    console.log("  /time       Show current date and time");
+    console.log("  /reset      Reset this conversation's local context");
+    console.log("  /exit       Exit the agent\n");
+    continue;
+  }
+
+  if (text === "/time") {
+    console.log(`\nCurrent time: ${new Date().toLocaleString()}\n`);
+    continue;
+  }
+
+  if (text === "/reset") {
+    messages.splice(1);
+    console.log("\nConversation context reset. Let's start fresh!\n");
+    continue;
+  }
 
   messages.push({ role: "user", content: text });
   logTurn("user", text);
